@@ -1,0 +1,26 @@
+export class Position {
+  constructor(
+    public x = 0,
+    public y = 0,
+  ) {}
+}
+
+export class Size {
+  constructor(
+    public w = 0,
+    public h = 0,
+  ) {}
+}
+
+export class Movement {
+  constructor(
+    public vx = 0,
+    public vy = 0,
+  ) {}
+}
+
+export class Style {
+  constructor(public value = "white") {}
+}
+
+export class Ethereal {}
