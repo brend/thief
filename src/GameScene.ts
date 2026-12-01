@@ -1,4 +1,4 @@
-import { Entity, World, type Scene } from "@waldrumpus/orb";
+import { Entity, KeyboardState, World, type Scene } from "@waldrumpus/orb";
 import { createGhost, createThief } from "./entities";
 import { Ethereal, Movement, Position, Size, Style } from "./components";
 import { distance } from "./geometry";
@@ -17,13 +17,38 @@ export class GameScene implements Scene {
     createGhost(this.world);
   }
 
-  update(dt: number): void {
+  update(dt: number, keyboard?: KeyboardState): void {
     this.elapsed += dt;
+
+    if (keyboard) {
+      this.processKeys(keyboard);
+    }
 
     const p = this.world.get(this.thief, Position)!;
     const m = this.world.get(this.thief, Movement)!;
-    p.x += m.vx;
-    p.y += m.vy;
+    p.x += m.vx * dt;
+    p.y += m.vy * dt;
+  }
+
+  private processKeys(keyboard: KeyboardState): void {
+    let vx = 0,
+      vy = 0;
+    if (keyboard.isDown("ArrowUp")) {
+      vy = -20;
+    }
+    if (keyboard.isDown("ArrowDown")) {
+      vy = 20;
+    }
+    if (keyboard.isDown("ArrowLeft")) {
+      vx = -20;
+    }
+    if (keyboard.isDown("ArrowRight")) {
+      vx = 20;
+    }
+    this.setMovement(vx, vy);
+    if (keyboard.wasPressed("Space")) {
+      this.steal();
+    }
   }
 
   render(ctx: CanvasRenderingContext2D): void {
@@ -37,45 +62,18 @@ export class GameScene implements Scene {
       );
     });
 
-    this.world.each(
-      [Position, Size, Ethereal],
-      (_, position, size, ethereal) => {
-        ctx.fillStyle = "rgba(200, 200, 255, 0.2)";
-        const w = size.w * 1.5;
-        const h = size.h * 1.5;
-        ctx.save();
-        ctx.translate(position.x, position.y);
-        ctx.rotate((this.elapsed * Math.PI) / 10);
-        const scale = 1 + 0.1 * Math.sin(this.elapsed * 3);
-        ctx.scale(scale, scale);
-        ctx.fillRect(-w / 2, -h / 2, w, h);
-        ctx.restore();
-      },
-    );
-  }
-
-  onKeyDown(e: KeyboardEvent): void {
-    switch (e.code) {
-      case "ArrowLeft":
-        this.setMovement(-1, 0);
-        break;
-      case "ArrowRight":
-        this.setMovement(1, 0);
-        break;
-      case "ArrowUp":
-        this.setMovement(0, -1);
-        break;
-      case "ArrowDown":
-        this.setMovement(0, 1);
-        break;
-      case "Space":
-        this.steal();
-        break;
-    }
-  }
-
-  onKeyUp(e: KeyboardEvent): void {
-    this.setMovement(0, 0);
+    this.world.each([Position, Size, Ethereal], (_, position, size) => {
+      ctx.fillStyle = "rgba(200, 200, 255, 0.2)";
+      const w = size.w * 1.5;
+      const h = size.h * 1.5;
+      ctx.save();
+      ctx.translate(position.x, position.y);
+      ctx.rotate((this.elapsed * Math.PI) / 10);
+      const scale = 1 + 0.1 * Math.sin(this.elapsed * 3);
+      ctx.scale(scale, scale);
+      ctx.fillRect(-w / 2, -h / 2, w, h);
+      ctx.restore();
+    });
   }
 
   private setMovement(vx: number, vy: number): void {
