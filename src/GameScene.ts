@@ -4,6 +4,7 @@ import { Ethereal, Movement, Position, Size, Style } from "./components";
 import { distance } from "./geometry";
 import { updateMovement } from "./systems/movement";
 import { updateGamePhase } from "./systems/winning";
+import { getStealableComponents } from "./stealable";
 
 const THEFT_RADIUS = 20;
 
@@ -102,7 +103,7 @@ export class GameScene implements Scene {
   }
 
   private stealFrom(e: Entity): boolean {
-    const stealables = this.getStealableComponents(e);
+    const stealables = getStealableComponents(this.world, e);
     if (stealables.length === 0) {
       return false;
     }
@@ -111,9 +112,5 @@ export class GameScene implements Scene {
     this.world.remove(e, stolenComponent);
     this.world.add(this.thief, stolenComponent);
     return true;
-  }
-
-  private getStealableComponents(e: Entity): Array<Ethereal> {
-    return [this.world.get(e, Ethereal)].filter((c) => c != null);
   }
 }

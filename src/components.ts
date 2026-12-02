@@ -1,3 +1,5 @@
+import { stealable } from "./stealable";
+
 export class Position {
   constructor(
     public x = 0,
@@ -25,6 +27,7 @@ export class Style {
 
 export class Thief {}
 
+@stealable
 export class Ethereal {}
 
 export class Wall {}
