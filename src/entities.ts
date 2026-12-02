@@ -1,8 +1,9 @@
 import { Entity, World } from "@waldrumpus/orb";
-import { Ethereal, Movement, Position, Size, Style, Wall } from "./components";
+import { Ethereal, Goal, Movement, Position, Size, Style, Thief, Wall } from "./components";
 
 export function createThief(world: World): Entity {
   return world.create(
+    new Thief(),
     new Position(100, 60),
     new Size(8, 8),
     new Style("green"),
@@ -14,6 +15,7 @@ export function createGhost(world: World): Entity {
   return world.create(
     new Position(190, 60),
     new Size(8, 8),
+    new Movement(-10, 0),
     new Style("darkblue"),
     new Ethereal(),
   );
@@ -31,5 +33,18 @@ export function createWall(
     new Size(w, h),
     new Style("#DDD"),
     new Wall(),
+  );
+}
+
+export function createGoal(
+  world: World,
+  x: number,
+  y: number,
+): Entity {
+  return world.create(
+    new Position(x, y),
+    new Size(4, 4),
+    new Style("#ffb10a"),
+    new Goal(),
   );
 }

@@ -1,8 +1,9 @@
 import { Entity, KeyboardState, World, type Scene } from "@waldrumpus/orb";
-import { createGhost, createThief, createWall } from "./entities";
+import { createGhost, createGoal, createThief, createWall } from "./entities";
 import { Ethereal, Movement, Position, Size, Style } from "./components";
 import { distance } from "./geometry";
 import { updateMovement } from "./systems/movement";
+import { updateGamePhase } from "./systems/winning";
 
 const THEFT_RADIUS = 20;
 
@@ -17,6 +18,7 @@ export class GameScene implements Scene {
   ) {
     createGhost(this.world);
     createWall(this.world, 160, height / 2, 6, height);
+    createGoal(this.world, width - 20, height / 2);
   }
 
   update(dt: number, keyboard?: KeyboardState): void {
@@ -27,6 +29,7 @@ export class GameScene implements Scene {
     }
 
     updateMovement(this.world, dt);
+    updateGamePhase(this.world);
   }
 
   private processKeys(keyboard: KeyboardState): void {

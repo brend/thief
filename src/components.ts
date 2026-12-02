@@ -23,6 +23,10 @@ export class Style {
   constructor(public value = "white") {}
 }
 
+export class Thief {}
+
 export class Ethereal {}
 
 export class Wall {}
+
+export class Goal {}
