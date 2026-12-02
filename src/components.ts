@@ -24,3 +24,5 @@ export class Style {
 }
 
 export class Ethereal {}
+
+export class Wall {}
