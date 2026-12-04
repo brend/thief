@@ -43,20 +43,20 @@ export class GameScene implements Scene {
   private processKeys(keyboard: KeyboardState): void {
     let vx = 0,
       vy = 0;
-    if (keyboard.isDown("ArrowUp")) {
+    if (keyboard.isDown("ArrowUp") || keyboard.isDown("KeyW")) {
       vy = -THIEF_SPEED;
     }
-    if (keyboard.isDown("ArrowDown")) {
+    if (keyboard.isDown("ArrowDown") || keyboard.isDown("KeyS")) {
       vy = THIEF_SPEED;
     }
-    if (keyboard.isDown("ArrowLeft")) {
+    if (keyboard.isDown("ArrowLeft") || keyboard.isDown("KeyA")) {
       vx = -THIEF_SPEED;
     }
-    if (keyboard.isDown("ArrowRight")) {
+    if (keyboard.isDown("ArrowRight") || keyboard.isDown("KeyD")) {
       vx = THIEF_SPEED;
     }
     this.setMovement(vx, vy);
-    if (keyboard.wasPressed("Space")) {
+    if (keyboard.wasPressed("Space") || keyboard.wasPressed("KeyE")) {
       this.steal();
     }
   }
