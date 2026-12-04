@@ -2,12 +2,26 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
         <title>Orb Game</title>
         <link rel="stylesheet" href="./style.css" />
     </head>
     <body>
-        <main id="container"></main>
+        <main id="container">
+            <div id="playfield"></div>
+            <div id="touch-controls">
+                <div id="direction-pad" role="group" aria-label="Movement">
+                    <button type="button" data-direction="up" aria-label="Move up">▲</button>
+                    <button type="button" data-direction="left" aria-label="Move left">◀</button>
+                    <button type="button" data-direction="down" aria-label="Move down">▼</button>
+                    <button type="button" data-direction="right" aria-label="Move right">▶</button>
+                </div>
+                <button type="button" id="steal-button">Steal</button>
+            </div>
+        </main>
         <script type="module" src="./src/main.ts"></script>
         <p class="tutorial">
             Click on the game scene to start playing!<br />W/A/S/D:

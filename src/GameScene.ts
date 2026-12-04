@@ -12,6 +12,7 @@ import { thiefTouchesGoal, updateGamePhase } from "./systems/winning";
 import { getStealableComponents } from "./stealable";
 import { GamePhase } from "./phases";
 import { levels } from "./levels";
+import type { TouchControls } from "./TouchControls";
 
 const THIEF_SPEED = 60;
 const THEFT_RADIUS = 20;
@@ -26,6 +27,7 @@ export class GameScene implements Scene {
   constructor(
     private readonly width: number,
     private readonly height: number,
+    private readonly touch?: TouchControls,
   ) {
     this.thief = levels[0].build(this.world);
   }
@@ -33,9 +35,7 @@ export class GameScene implements Scene {
   update(dt: number, keyboard?: KeyboardState): void {
     this.elapsed += dt;
 
-    if (keyboard) {
-      this.processKeys(keyboard);
-    }
+    this.processInput(keyboard);
 
     updateMovement(this.world, dt);
     //updateGamePhase(this.world);
@@ -48,23 +48,32 @@ export class GameScene implements Scene {
     }
   }
 
-  private processKeys(keyboard: KeyboardState): void {
-    let vx = 0,
-      vy = 0;
-    if (keyboard.isDown("ArrowUp") || keyboard.isDown("KeyW")) {
+  private processInput(keyboard?: KeyboardState): void {
+    let vx = 0;
+    let vy = 0;
+    if (
+      keyboard?.isDown("ArrowUp") || keyboard?.isDown("KeyW") || this.touch?.isDown("up")
+    ) {
       vy = -THIEF_SPEED;
     }
-    if (keyboard.isDown("ArrowDown") || keyboard.isDown("KeyS")) {
+    if (
+      keyboard?.isDown("ArrowDown") || keyboard?.isDown("KeyS") || this.touch?.isDown("down")
+    ) {
       vy = THIEF_SPEED;
     }
-    if (keyboard.isDown("ArrowLeft") || keyboard.isDown("KeyA")) {
+    if (
+      keyboard?.isDown("ArrowLeft") || keyboard?.isDown("KeyA") || this.touch?.isDown("left")
+    ) {
       vx = -THIEF_SPEED;
     }
-    if (keyboard.isDown("ArrowRight") || keyboard.isDown("KeyD")) {
+    if (
+      keyboard?.isDown("ArrowRight") || keyboard?.isDown("KeyD") || this.touch?.isDown("right")
+    ) {
       vx = THIEF_SPEED;
     }
     this.setMovement(vx, vy);
-    if (keyboard.wasPressed("Space") || keyboard.wasPressed("KeyE")) {
+    const touchStealPressed = this.touch?.consumeStealPress();
+    if (touchStealPressed || keyboard?.wasPressed("Space") || keyboard?.wasPressed("KeyE")) {
       this.steal();
     }
   }

@@ -17,6 +17,10 @@ body {
   image-rendering: pixelated;
 }
 
+#touch-controls {
+  display: none;
+}
+
 .tutorial {
     font-family: monospace;
     color: white;
@@ -26,4 +30,99 @@ body {
 
 .instruction {
     font-weight: bold;
+}
+
+@media (any-pointer: coarse) {
+  body {
+    --touch-top: max(12px, env(safe-area-inset-top));
+    --touch-bottom: max(12px, env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    padding: var(--touch-top) max(12px, env(safe-area-inset-right))
+      var(--touch-bottom) max(12px, env(safe-area-inset-left));
+  }
+
+  #container {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "playfield playfield" "pad steal";
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 960px);
+    max-width: none;
+  }
+
+  #playfield {
+    grid-area: playfield;
+    min-width: 0;
+  }
+
+  #touch-controls {
+    display: contents;
+  }
+
+  #direction-pad {
+    --key-size: clamp(44px, 12vw, 56px);
+    grid-area: pad;
+    justify-self: start;
+    display: grid;
+    grid-template-columns: repeat(3, var(--key-size));
+    grid-template-rows: repeat(3, var(--key-size));
+    grid-template-areas: ". up ." "left . right" ". down .";
+    gap: 3px;
+  }
+
+  #direction-pad, #touch-controls button {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  #touch-controls button {
+    padding: 0;
+    border: 1px solid #53627e;
+    border-radius: 8px;
+    background: #222e49;
+    color: #fff;
+    font: bold 16px monospace;
+  }
+
+  #touch-controls button:is(.held, :active) {
+    background: #465e8c;
+  }
+
+  [data-direction="up"] { grid-area: up; }
+  [data-direction="left"] { grid-area: left; }
+  [data-direction="down"] { grid-area: down; }
+  [data-direction="right"] { grid-area: right; }
+
+  #steal-button {
+    grid-area: steal;
+    width: 72px;
+    height: 56px;
+  }
+
+  .tutorial {
+    display: none;
+  }
+}
+
+@media (any-pointer: coarse) and (orientation: landscape) {
+  #container {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "pad playfield steal";
+    width: min(100%, 1240px);
+  }
+
+  #direction-pad {
+    --key-size: clamp(44px, 7vw, 56px);
+  }
+
+  #playfield {
+    justify-self: center;
+    width: min(
+      100%, 960px,
+      calc((100dvh - var(--touch-top) - var(--touch-bottom)) * var(--scene-aspect))
+    );
+  }
 }
