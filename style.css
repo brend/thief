@@ -16,3 +16,14 @@ body {
   height: auto !important;
   image-rendering: pixelated;
 }
+
+.tutorial {
+    font-family: monospace;
+    color: white;
+    margin: 0;
+    padding: 0;
+}
+
+.instruction {
+    font-weight: bold;
+}
