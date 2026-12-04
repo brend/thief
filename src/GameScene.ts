@@ -1,25 +1,32 @@
-import { Entity, KeyboardState, World, type Scene } from "@waldrumpus/orb";
-import { createGhost, createGoal, createThief, createWall } from "./entities";
+import {
+  Entity,
+  KeyboardState,
+  Sprite,
+  World,
+  type Scene,
+} from "@waldrumpus/orb";
 import { Ethereal, Movement, Position, Size, Style } from "./components";
 import { distance } from "./geometry";
 import { updateMovement } from "./systems/movement";
 import { updateGamePhase } from "./systems/winning";
 import { getStealableComponents } from "./stealable";
+import { GamePhase } from "./phases";
+import { levels } from "./levels";
 
+const THIEF_SPEED = 60;
 const THEFT_RADIUS = 20;
 
 export class GameScene implements Scene {
   private readonly world = new World();
-  private readonly thief = createThief(this.world);
+  private readonly thief: Entity;
   private elapsed = 0;
+  private phase: GamePhase = "playing";
 
   constructor(
     private readonly width: number,
     private readonly height: number,
   ) {
-    createGhost(this.world);
-    createWall(this.world, 160, height / 2, 6, height);
-    createGoal(this.world, width - 20, height / 2);
+    this.thief = levels[0].build(this.world);
   }
 
   update(dt: number, keyboard?: KeyboardState): void {
@@ -37,16 +44,16 @@ export class GameScene implements Scene {
     let vx = 0,
       vy = 0;
     if (keyboard.isDown("ArrowUp")) {
-      vy = -20;
+      vy = -THIEF_SPEED;
     }
     if (keyboard.isDown("ArrowDown")) {
-      vy = 20;
+      vy = THIEF_SPEED;
     }
     if (keyboard.isDown("ArrowLeft")) {
-      vx = -20;
+      vx = -THIEF_SPEED;
     }
     if (keyboard.isDown("ArrowRight")) {
-      vx = 20;
+      vx = THIEF_SPEED;
     }
     this.setMovement(vx, vy);
     if (keyboard.wasPressed("Space")) {
@@ -62,6 +69,16 @@ export class GameScene implements Scene {
         position.y - size.h / 2,
         size.w,
         size.h,
+      );
+    });
+
+    this.world.each([Position, Sprite], (_, position, sprite) => {
+      if (!sprite.ready) return;
+
+      sprite.render(
+        ctx,
+        position.x - sprite.width / 2,
+        position.y - sprite.height / 2,
       );
     });
 

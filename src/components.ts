@@ -21,6 +21,15 @@ export class Movement {
   ) {}
 }
 
+export class CircularMovement {
+  public angle = 0;
+  constructor(
+    public center: Position,
+    public radius: number,
+    public angularSpeed: number,
+  ) {}
+}
+
 export class Style {
   constructor(public value = "white") {}
 }
