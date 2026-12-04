@@ -2,7 +2,7 @@ import { World } from "@waldrumpus/orb";
 import { overlaps } from "../geometry";
 import { Position, Goal, Thief, Size } from "../components";
 
-function thiefTouchesGoal(world: World): boolean {
+export function thiefTouchesGoal(world: World): boolean {
     let thiefPosition: Position | undefined;
     let thiefSize: Size | undefined;
     world.each([Position, Size, Thief], (_, position, size) => {

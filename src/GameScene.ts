@@ -8,7 +8,7 @@ import {
 import { Ethereal, Movement, Position, Size, Style } from "./components";
 import { distance } from "./geometry";
 import { updateMovement } from "./systems/movement";
-import { updateGamePhase } from "./systems/winning";
+import { thiefTouchesGoal, updateGamePhase } from "./systems/winning";
 import { getStealableComponents } from "./stealable";
 import { GamePhase } from "./phases";
 import { levels } from "./levels";
@@ -21,6 +21,7 @@ export class GameScene implements Scene {
   private readonly thief: Entity;
   private elapsed = 0;
   private phase: GamePhase = "playing";
+  private gameOverMessage?: Entity;
 
   constructor(
     private readonly width: number,
@@ -37,7 +38,14 @@ export class GameScene implements Scene {
     }
 
     updateMovement(this.world, dt);
-    updateGamePhase(this.world);
+    //updateGamePhase(this.world);
+
+    if (!this.gameOverMessage && thiefTouchesGoal(this.world)) {
+      this.gameOverMessage = this.world.create(
+        new Sprite("assets/you-won.png"),
+        new Position(320 / 2, 30),
+      );
+    }
   }
 
   private processKeys(keyboard: KeyboardState): void {
