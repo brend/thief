@@ -1,4 +1,5 @@
 import { stealable } from "./stealable";
+import { PixelsPerSecond, RadiansPerSecond, Seconds } from "./units";
 
 export class Position {
   constructor(
@@ -16,18 +17,26 @@ export class Size {
 
 export class Movement {
   constructor(
-    public vx = 0,
-    public vy = 0,
+    public vx: PixelsPerSecond = 0,
+    public vy: PixelsPerSecond = 0,
   ) {}
 }
 
-export class CircularMovement {
+export class Orbit {
   public angle = 0;
   constructor(
     public center: Position,
     public radius: number,
-    public angularSpeed: number,
+    public angularSpeed: RadiansPerSecond,
   ) {}
+}
+
+export class Path {
+  public stops: Position[];
+  public rest: Seconds = 0.5;
+  constructor(start: Position, ...stops: Position[]) {
+    this.stops = [start, ...stops];
+  }
 }
 
 export class Style {

@@ -1,6 +1,6 @@
 import { Entity, Sprite, World } from "@waldrumpus/orb";
 import {
-  CircularMovement,
+  Orbit,
   Ethereal,
   Goal,
   Movement,
@@ -26,9 +26,17 @@ export function ghost(world: World, x: number, y: number): Entity {
     new Position(x, y),
     new Size(6, 6),
     new Movement(),
-    new CircularMovement(new Position(x, y), 50, Math.PI / 2),
+    new Orbit(new Position(x, y), 50, Math.PI / 2),
     new Ethereal(),
     new Sprite("assets/ghost.png"),
+  );
+}
+
+export function flame(world: World, x: number, y: number): Entity {
+  return world.create(
+    new Position(x, y),
+    new Size(6, 6),
+    new Sprite("assets/flame.png", 3),
   );
 }
 

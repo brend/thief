@@ -13,6 +13,7 @@ import { getStealableComponents } from "./stealable";
 import { GamePhase } from "./phases";
 import { levels } from "./levels";
 import type { TouchControls } from "./TouchControls";
+import { updateAnimations } from "./systems/animation";
 
 const THIEF_SPEED = 60;
 const THEFT_RADIUS = 20;
@@ -46,6 +47,8 @@ export class GameScene implements Scene {
         new Position(320 / 2, 30),
       );
     }
+
+    updateAnimations(this.world, dt);
   }
 
   private processInput(keyboard?: KeyboardState): void {

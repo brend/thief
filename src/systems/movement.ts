@@ -1,5 +1,5 @@
 import { World } from "@waldrumpus/orb";
-import { CircularMovement, Ethereal, Movement, Position, Size, Wall } from "../components";
+import { Orbit, Ethereal, Movement, Position, Size, Wall } from "../components";
 import { overlaps } from "../geometry";
 
 export function updateMovement(world: World, dt: number): void {
@@ -11,27 +11,28 @@ export function updateMovement(world: World, dt: number): void {
 
   // Ethereal entities move freely
   world.each([Position, Movement, Ethereal], (e, position, movement) => {
-    const orbit = world.get(e, CircularMovement);
+    const orbit = world.get(e, Orbit);
     const { dx, dy } = desiredDisplacement(position, movement, dt, orbit);
     position.x += dx;
     position.y += dy;
   });
 
-
   // Physical entities collide with walls
   world.each(
     [Position, Size, Movement],
-    (_, p, s, m) => {
+    (e, position, size, movement) => {
+      const orbit = world.get(e, Orbit);
+      const { dx, dy } = desiredDisplacement(position, movement, dt, orbit);
       const collides = () =>
-        walls.some((w) => overlaps(p, s, w.position, w.size));
+        walls.some((wall) => overlaps(position, size, wall.position, wall.size));
 
-      const oldX = p.x;
-      p.x += m.vx * dt;
-      if (collides()) p.x = oldX;
+      const oldX = position.x;
+      position.x += dx;
+      if (collides()) position.x = oldX;
 
-      const oldY = p.y;
-      p.y += m.vy * dt;
-      if (collides()) p.y = oldY;
+      const oldY = position.y;
+      position.y += dy;
+      if (collides()) position.y = oldY;
     },
     { without: [Ethereal] },
   );
@@ -41,7 +42,7 @@ function desiredDisplacement(
   position: Position,
   movement: Movement,
   dt: number,
-  orbit?: CircularMovement,
+  orbit?: Orbit,
 ) {
   if (!orbit) {
     return { dx: movement.vx * dt, dy: movement.vy * dt };
