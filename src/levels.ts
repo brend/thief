@@ -16,12 +16,13 @@ export const levels: LevelDefinition[] = [
     build(world) {
       const goalX = 200;
       const goalY = height / 2;
+      const wallLength = 60;
       goal(world, goalX, goalY);
       ghost(world, goalX, goalY);
-      wall(world, goalX, goalY - 40, 80, wallThickness);
-      wall(world, goalX, goalY + 40, 80, wallThickness);
-      wall(world, goalX - 40, goalY, wallThickness, 80);
-      wall(world, goalX + 40, goalY, wallThickness, 80);
+      wall(world, goalX, goalY - wallLength / 2, wallLength, wallThickness);
+      wall(world, goalX, goalY + wallLength / 2, wallLength, wallThickness);
+      wall(world, goalX - wallLength / 2, goalY, wallThickness, wallLength);
+      wall(world, goalX + wallLength / 2, goalY, wallThickness, wallLength);
       return thief(world, 40, goalY);
     },
   },

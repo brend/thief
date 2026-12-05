@@ -9,6 +9,7 @@ import {
   Style,
   Thief,
   Wall,
+  Sinewave,
 } from "./components";
 
 export function thief(world: World, x: number, y: number): Entity {
@@ -26,7 +27,7 @@ export function ghost(world: World, x: number, y: number): Entity {
     new Position(x, y),
     new Size(6, 6),
     new Movement(),
-    new Orbit(new Position(x, y), 50, Math.PI / 2),
+    new Sinewave(60, 8),
     new Ethereal(),
     new Sprite("assets/ghost.png"),
   );

@@ -4,7 +4,7 @@ import { TouchControls } from "./TouchControls";
 
 const width = 320;
 const height = 180;
-const zoom = 3;
+const zoom = 3.5;
 const touch = new TouchControls(
   document.querySelector<HTMLElement>("#touch-controls")!,
   document.querySelector<HTMLElement>("#direction-pad")!,

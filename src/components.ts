@@ -31,6 +31,13 @@ export class Orbit {
   ) {}
 }
 
+export class Sinewave {
+  constructor(
+    public amplitude: number,
+    frequency: number,
+  ) {}
+}
+
 export class Path {
   public stops: Position[];
   public rest: Seconds = 0.5;
