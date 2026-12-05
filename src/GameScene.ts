@@ -14,9 +14,16 @@ import { GamePhase } from "./phases";
 import { levels } from "./levels";
 import type { TouchControls } from "./TouchControls";
 import { updateAnimations } from "./systems/animation";
+import { drawStealIndicator } from "./stealIndicator";
 
 const THIEF_SPEED = 60;
 const THEFT_RADIUS = 20;
+
+type StealTarget = {
+  entity: Entity;
+  position: Position;
+  components: object[];
+};
 
 export class GameScene implements Scene {
   private readonly world = new World();
@@ -114,6 +121,27 @@ export class GameScene implements Scene {
       ctx.fillRect(-w / 2, -h / 2, w, h);
       ctx.restore();
     });
+
+    this.renderStealIndicator(ctx);
+  }
+
+  private renderStealIndicator(ctx: CanvasRenderingContext2D): void {
+    const thiefPosition = this.world.get(this.thief, Position)!;
+    const target = this.findStealTarget(thiefPosition);
+    if (!target) return;
+
+    const size = this.world.get(target.entity, Size);
+    const sprite = this.world.get(target.entity, Sprite);
+    const width = Math.max(size?.w ?? 0, sprite?.ready ? sprite.width : 8);
+    const height = Math.max(size?.h ?? 0, sprite?.ready ? sprite.height : 8);
+
+    drawStealIndicator(
+      ctx,
+      thiefPosition,
+      { position: target.position, width, height },
+      this.width,
+      this.height,
+    );
   }
 
   private setMovement(vx: number, vy: number): void {
@@ -122,32 +150,29 @@ export class GameScene implements Scene {
     m!.vy = vy;
   }
 
-  private steal(): void {
-    const p = this.world.get(this.thief, Position)!;
-    const possibleVictims: Entity[] = [];
+  private findStealTarget(thiefPosition: Position): StealTarget | undefined {
+    let target: StealTarget | undefined;
+    this.world.each([Position], (entity, position) => {
+      const inRange = distance(thiefPosition, position) < THEFT_RADIUS;
+      if (entity === this.thief || !inRange) return;
 
-    this.world.each([Position], (e, position) => {
-      if (distance(p, position) < THEFT_RADIUS) {
-        possibleVictims.push(e);
-      }
+      const components = getStealableComponents(this.world, entity);
+      if (components.length === 0) return;
+
+      target = { entity, position, components };
+      return World.BREAK;
     });
-
-    for (const e of possibleVictims) {
-      if (this.stealFrom(e)) {
-        break;
-      }
-    }
+    return target;
   }
 
-  private stealFrom(e: Entity): boolean {
-    const stealables = getStealableComponents(this.world, e);
-    if (stealables.length === 0) {
-      return false;
-    }
-    const stolenComponent =
-      stealables[Math.floor(Math.random() * stealables.length)];
-    this.world.remove(e, stolenComponent);
+  private steal(): void {
+    const thiefPosition = this.world.get(this.thief, Position)!;
+    const target = this.findStealTarget(thiefPosition);
+    if (!target) return;
+
+    const { entity, components } = target;
+    const stolenComponent = components[Math.floor(Math.random() * components.length)];
+    this.world.remove(entity, stolenComponent);
     this.world.add(this.thief, stolenComponent);
-    return true;
   }
 }

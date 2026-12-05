@@ -1,15 +1,14 @@
 import { Entity, Sprite, World } from "@waldrumpus/orb";
 import {
-  Orbit,
   Ethereal,
   Goal,
   Movement,
   Position,
+  Sinewave,
   Size,
   Style,
   Thief,
   Wall,
-  Sinewave,
 } from "./components";
 
 export function thief(world: World, x: number, y: number): Entity {
@@ -22,12 +21,16 @@ export function thief(world: World, x: number, y: number): Entity {
   );
 }
 
-export function ghost(world: World, x: number, y: number): Entity {
+export function ghost(
+  world: World,
+  x: number,
+  y: number,
+  movement = new Movement(0, 0, new Sinewave(new Position(x, y), 60, 2, 0, "x")),
+): Entity {
   return world.create(
     new Position(x, y),
     new Size(6, 6),
-    new Movement(),
-    new Sinewave(60, 8),
+    movement,
     new Ethereal(),
     new Sprite("assets/ghost.png"),
   );

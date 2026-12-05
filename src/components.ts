@@ -15,27 +15,65 @@ export class Size {
   ) {}
 }
 
+export interface Trajectory {
+  positionAt(elapsed: Seconds): Position;
+}
+
 export class Movement {
+  private elapsed: Seconds = 0;
+
   constructor(
     public vx: PixelsPerSecond = 0,
     public vy: PixelsPerSecond = 0,
+    public readonly trajectory?: Trajectory,
   ) {}
+
+  nextPosition(position: Position, dt: Seconds): Position {
+    if (this.trajectory) {
+      this.elapsed += dt;
+      return this.trajectory.positionAt(this.elapsed);
+    }
+
+    return new Position(position.x + this.vx * dt, position.y + this.vy * dt);
+  }
 }
 
-export class Orbit {
-  public angle = 0;
+export class Orbit implements Trajectory {
   constructor(
     public center: Position,
     public radius: number,
     public angularSpeed: RadiansPerSecond,
   ) {}
+
+  positionAt(elapsed: Seconds): Position {
+    const angle = this.angularSpeed * elapsed;
+    return new Position(
+      this.center.x + this.radius * Math.cos(angle),
+      this.center.y + this.radius * Math.sin(angle),
+    );
+  }
 }
 
-export class Sinewave {
+export class Sinewave implements Trajectory {
   constructor(
+    public origin: Position,
     public amplitude: number,
-    frequency: number,
+    public angularSpeed: RadiansPerSecond,
+    public forwardSpeed: PixelsPerSecond = 0,
+    public oscillationAxis: "x" | "y" = "y",
   ) {}
+
+  positionAt(elapsed: Seconds): Position {
+    const oscillation = this.amplitude * Math.sin(this.angularSpeed * elapsed);
+    const forward = this.forwardSpeed * elapsed;
+    if (this.oscillationAxis === "x") {
+      return new Position(this.origin.x + oscillation, this.origin.y + forward);
+    }
+    return new Position(
+      this.origin.x + forward,
+      this.origin.y + oscillation,
+    );
+  }
 }
 
 export class Path {
