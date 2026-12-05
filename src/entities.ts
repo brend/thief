@@ -16,8 +16,8 @@ export function thief(world: World, x: number, y: number): Entity {
     new Thief(),
     new Position(x, y),
     new Size(8, 8),
-    new Style("green"),
     new Movement(),
+    new Sprite("assets/thief.png"),
   );
 }
 
