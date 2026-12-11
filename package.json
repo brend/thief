@@ -1,5 +1,5 @@
 {
-  "name": "orb-game",
+  "name": "thief",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -13,7 +13,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@waldrumpus/orb": "^0.11"
+    "@waldrumpus/orb": "^0.12"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -15,6 +15,7 @@ import { levels } from "./levels";
 import type { TouchControls } from "./TouchControls";
 import { updateAnimations } from "./systems/animation";
 import { drawStealIndicator } from "./stealIndicator";
+import { updateSinking } from "./systems/hazards";
 
 const THIEF_SPEED = 60;
 const THEFT_RADIUS = 20;
@@ -47,6 +48,7 @@ export class GameScene implements Scene {
 
     updateMovement(this.world, dt);
     //updateGamePhase(this.world);
+    updateSinking(this.world);
 
     if (!this.gameOverMessage && thiefTouchesGoal(this.world)) {
       this.gameOverMessage = this.world.create(

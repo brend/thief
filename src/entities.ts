@@ -2,9 +2,11 @@ import { Entity, Sprite, World } from "@waldrumpus/orb";
 import {
   Ethereal,
   Goal,
+  Grounded,
   Movement,
   Position,
   Sinewave,
+  Sink,
   Size,
   Style,
   Thief,
@@ -18,6 +20,7 @@ export function thief(world: World, x: number, y: number): Entity {
     new Size(8, 8),
     new Movement(),
     new Sprite("assets/thief.png"),
+    new Grounded(),
   );
 }
 
@@ -25,7 +28,11 @@ export function ghost(
   world: World,
   x: number,
   y: number,
-  movement = new Movement(0, 0, new Sinewave(new Position(x, y), 60, 2, 0, "x")),
+  movement = new Movement(
+    0,
+    0,
+    new Sinewave(new Position(x, y), 60, 2, 0, "x"),
+  ),
 ): Entity {
   return world.create(
     new Position(x, y),
@@ -41,6 +48,15 @@ export function flame(world: World, x: number, y: number): Entity {
     new Position(x, y),
     new Size(6, 6),
     new Sprite("assets/flame.png", 3),
+  );
+}
+
+export function water(world: World, x: number, y: number): Entity {
+  return world.create(
+    new Position(x, y),
+    new Size(6, 6),
+    new Sprite("assets/water.png"),
+    new Sink(),
   );
 }
 

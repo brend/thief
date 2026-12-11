@@ -69,10 +69,7 @@ export class Sinewave implements Trajectory {
     if (this.oscillationAxis === "x") {
       return new Position(this.origin.x + oscillation, this.origin.y + forward);
     }
-    return new Position(
-      this.origin.x + forward,
-      this.origin.y + oscillation,
-    );
+    return new Position(this.origin.x + forward, this.origin.y + oscillation);
   }
 }
 
@@ -93,6 +90,13 @@ export class Thief {}
 @stealable
 export class Ethereal {}
 
+// Impassable, unless Ethereal
 export class Wall {}
 
 export class Goal {}
+
+// Anything that walks or sits on the ground
+export class Grounded {}
+
+// Sink will cause Grounded entities to sink, like in water
+export class Sink {}
