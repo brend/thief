@@ -19,3 +19,7 @@ export function overlaps(
     Math.abs(pa.y - pb.y) < (sa.h + sb.h) / 2
   );
 }
+
+export function isInside(pa: Position, pb: Position, sb: Size): boolean {
+  return Math.abs(pa.x - pb.x) < sb.w / 2 && Math.abs(pa.y - pb.y) < sb.h / 2;
+}

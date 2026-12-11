@@ -6,6 +6,10 @@ export class Position {
     public x = 0,
     public y = 0,
   ) {}
+
+  copy(): Position {
+    return new Position(this.x, this.y);
+  }
 }
 
 export class Size {

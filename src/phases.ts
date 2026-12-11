@@ -1,1 +1,1 @@
-export type GamePhase = "playing" | "paused" | "won";
+export type GamePhase = "playing" | "paused" | "won" | "lost";

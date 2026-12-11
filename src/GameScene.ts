@@ -5,10 +5,10 @@ import {
   World,
   type Scene,
 } from "@waldrumpus/orb";
-import { Ethereal, Movement, Position, Size, Style } from "./components";
+import { Ethereal, Movement, Orbit, Position, Size, Style } from "./components";
 import { distance } from "./geometry";
 import { updateMovement } from "./systems/movement";
-import { thiefTouchesGoal, updateGamePhase } from "./systems/winning";
+import { thiefTouchesGoal, hase, updateGamePhase } from "./systems/winning";
 import { getStealableComponents } from "./stealable";
 import { GamePhase } from "./phases";
 import { levels } from "./levels";
@@ -47,45 +47,69 @@ export class GameScene implements Scene {
     this.processInput(keyboard);
 
     updateMovement(this.world, dt);
-    //updateGamePhase(this.world);
-    updateSinking(this.world);
-
-    if (!this.gameOverMessage && thiefTouchesGoal(this.world)) {
-      this.gameOverMessage = this.world.create(
-        new Sprite("assets/you-won.png"),
-        new Position(320 / 2, 30),
-      );
-    }
-
+    const sunken = updateSinking(this.world);
+    this.updateSunkenEntities(sunken);
+    updateGamePhase(this.world);
     updateAnimations(this.world, dt);
+  }
+
+  private updateSunkenEntities(sunken: Entity[]): void {
+    for (const e of sunken) {
+      const p = this.world.get(e, Position);
+      const s = this.world.get(e, Sprite);
+      if (p && s) {
+        this.createSinkingAnimation(p.copy(), s);
+      }
+      if (e === this.thief) {
+        this.phase = "lost";
+      } else {
+        this.world.destroy(e);
+      }
+    }
+  }
+
+  private createSinkingAnimation(p: Position, s: Sprite): void {
+    this.world.create(s, p, new Movement(0, -2), new Size(1, 1));
   }
 
   private processInput(keyboard?: KeyboardState): void {
     let vx = 0;
     let vy = 0;
     if (
-      keyboard?.isDown("ArrowUp") || keyboard?.isDown("KeyW") || this.touch?.isDown("up")
+      keyboard?.isDown("ArrowUp") ||
+      keyboard?.isDown("KeyW") ||
+      this.touch?.isDown("up")
     ) {
       vy = -THIEF_SPEED;
     }
     if (
-      keyboard?.isDown("ArrowDown") || keyboard?.isDown("KeyS") || this.touch?.isDown("down")
+      keyboard?.isDown("ArrowDown") ||
+      keyboard?.isDown("KeyS") ||
+      this.touch?.isDown("down")
     ) {
       vy = THIEF_SPEED;
     }
     if (
-      keyboard?.isDown("ArrowLeft") || keyboard?.isDown("KeyA") || this.touch?.isDown("left")
+      keyboard?.isDown("ArrowLeft") ||
+      keyboard?.isDown("KeyA") ||
+      this.touch?.isDown("left")
     ) {
       vx = -THIEF_SPEED;
     }
     if (
-      keyboard?.isDown("ArrowRight") || keyboard?.isDown("KeyD") || this.touch?.isDown("right")
+      keyboard?.isDown("ArrowRight") ||
+      keyboard?.isDown("KeyD") ||
+      this.touch?.isDown("right")
     ) {
       vx = THIEF_SPEED;
     }
     this.setMovement(vx, vy);
     const touchStealPressed = this.touch?.consumeStealPress();
-    if (touchStealPressed || keyboard?.wasPressed("Space") || keyboard?.wasPressed("KeyE")) {
+    if (
+      touchStealPressed ||
+      keyboard?.wasPressed("Space") ||
+      keyboard?.wasPressed("KeyE")
+    ) {
       this.steal();
     }
   }
@@ -173,7 +197,8 @@ export class GameScene implements Scene {
     if (!target) return;
 
     const { entity, components } = target;
-    const stolenComponent = components[Math.floor(Math.random() * components.length)];
+    const stolenComponent =
+      components[Math.floor(Math.random() * components.length)];
     this.world.remove(entity, stolenComponent);
     this.world.add(this.thief, stolenComponent);
   }
