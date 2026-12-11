@@ -104,3 +104,13 @@ export class Grounded {}
 
 // Sink will cause Grounded entities to sink, like in water
 export class Sink {}
+
+// A special effect that does not interact with the world
+export class Effect {}
+
+export class SinkAnimation {
+  public remaining: Seconds;
+  constructor(public duration: Seconds) {
+    this.remaining = duration;
+  }
+}

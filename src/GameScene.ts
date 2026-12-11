@@ -5,10 +5,19 @@ import {
   World,
   type Scene,
 } from "@waldrumpus/orb";
-import { Ethereal, Movement, Orbit, Position, Size, Style } from "./components";
+import {
+  Effect,
+  Ethereal,
+  Movement,
+  Orbit,
+  Position,
+  Size,
+  Style,
+  SinkAnimation,
+} from "./components";
 import { distance } from "./geometry";
 import { updateMovement } from "./systems/movement";
-import { thiefTouchesGoal, hase, updateGamePhase } from "./systems/winning";
+import { thiefTouchesGoal } from "./systems/winning";
 import { getStealableComponents } from "./stealable";
 import { GamePhase } from "./phases";
 import { levels } from "./levels";
@@ -16,6 +25,8 @@ import type { TouchControls } from "./TouchControls";
 import { updateAnimations } from "./systems/animation";
 import { drawStealIndicator } from "./stealIndicator";
 import { updateSinking } from "./systems/hazards";
+import { updateEffects } from "./systems/effects";
+import { posix } from "path/win32";
 
 const THIEF_SPEED = 60;
 const THEFT_RADIUS = 20;
@@ -31,7 +42,6 @@ export class GameScene implements Scene {
   private readonly thief: Entity;
   private elapsed = 0;
   private phase: GamePhase = "playing";
-  private gameOverMessage?: Entity;
 
   constructor(
     private readonly width: number,
@@ -42,18 +52,79 @@ export class GameScene implements Scene {
   }
 
   update(dt: number, keyboard?: KeyboardState): void {
+    switch (this.phase) {
+      case "playing":
+        this.updatePlaying(dt, keyboard);
+        break;
+      case "paused":
+        this.updatePaused();
+        break;
+      case "won":
+        this.updateVictory(dt);
+        break;
+      case "lost":
+        this.updateDefeat(dt);
+        break;
+    }
+  }
+
+  private updateVictory(dt: number): void {
     this.elapsed += dt;
+    updateAnimations(this.world, dt);
+    updateEffects(this.world, dt);
+  }
 
+  private updateDefeat(dt: number): void {
+    this.elapsed += dt;
+    updateAnimations(this.world, dt);
+    updateEffects(this.world, dt);
+  }
+
+  private updatePaused(): void {}
+
+  private updatePlaying(dt: number, keyboard?: KeyboardState): void {
+    this.elapsed += dt;
     this.processInput(keyboard);
-
     updateMovement(this.world, dt);
     const sunken = updateSinking(this.world);
     this.updateSunkenEntities(sunken);
-    updateGamePhase(this.world);
+    if (this.phase === "playing") {
+      this.checkVictory();
+    }
     updateAnimations(this.world, dt);
+    updateEffects(this.world, dt);
   }
 
-  private updateSunkenEntities(sunken: Entity[]): void {
+  private checkVictory(): void {
+    if (thiefTouchesGoal(this.world, this.thief)) {
+      this.changePhase("won");
+    }
+  }
+
+  private changePhase(newPhase: GamePhase): void {
+    if (this.phase === newPhase) {
+      return;
+    }
+
+    this.phase = newPhase;
+
+    switch (this.phase) {
+      case "won":
+        this.world.create(
+          new Sprite("assets/you-won.png"),
+          new Position(this.width / 2, this.height / 2),
+        );
+        break;
+      case "lost":
+        this.world.create(
+          new Sprite("assets/you-lost.png"),
+          new Position(this.width / 2, this.height / 2),
+        );
+        break;
+    }
+  }
+
+  private updateSunkenEntities(sunken: Set<Entity>): void {
     for (const e of sunken) {
       const p = this.world.get(e, Position);
       const s = this.world.get(e, Sprite);
@@ -61,15 +132,14 @@ export class GameScene implements Scene {
         this.createSinkingAnimation(p.copy(), s);
       }
       if (e === this.thief) {
-        this.phase = "lost";
-      } else {
-        this.world.destroy(e);
+        this.changePhase("lost");
       }
+      this.world.destroy(e);
     }
   }
 
   private createSinkingAnimation(p: Position, s: Sprite): void {
-    this.world.create(s, p, new Movement(0, -2), new Size(1, 1));
+    this.world.create(s, p, new SinkAnimation(1), new Effect());
   }
 
   private processInput(keyboard?: KeyboardState): void {
@@ -125,15 +195,19 @@ export class GameScene implements Scene {
       );
     });
 
-    this.world.each([Position, Sprite], (_, position, sprite) => {
-      if (!sprite.ready) return;
+    this.world.each(
+      [Position, Sprite],
+      (_, position, sprite) => {
+        if (!sprite.ready) return;
 
-      sprite.render(
-        ctx,
-        position.x - sprite.width / 2,
-        position.y - sprite.height / 2,
-      );
-    });
+        sprite.render(
+          ctx,
+          position.x - sprite.width / 2,
+          position.y - sprite.height / 2,
+        );
+      },
+      { without: [SinkAnimation] },
+    );
 
     this.world.each([Position, Size, Ethereal], (_, position, size) => {
       ctx.fillStyle = "rgba(200, 200, 255, 0.2)";
@@ -148,7 +222,26 @@ export class GameScene implements Scene {
       ctx.restore();
     });
 
-    this.renderStealIndicator(ctx);
+    this.world.each(
+      [SinkAnimation, Sprite, Position],
+      (_, animation, sprite, position) => {
+        const remaining = animation.remaining / animation.duration;
+        const visibleHeight = Math.round(sprite.height * remaining);
+        const offsetY = sprite.height - visibleHeight;
+        const x = position.x - sprite.width / 2;
+        const y = position.y - sprite.height / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, sprite.width, sprite.height);
+        ctx.clip();
+        sprite.render(ctx, x, y + offsetY);
+        ctx.restore();
+      },
+    );
+
+    if (this.phase === "playing") {
+      this.renderStealIndicator(ctx);
+    }
   }
 
   private renderStealIndicator(ctx: CanvasRenderingContext2D): void {
