@@ -10,7 +10,7 @@ const vite = await createServer({
 after(() => vite.close());
 const { GameScene } = await vite.ssrLoadModule("/src/GameScene.ts");
 const { levels } = await vite.ssrLoadModule("/src/levels.ts");
-const { thief, water, goal } = await vite.ssrLoadModule("/src/entities.ts");
+const { thief, water, goal, monsterGenerator, bug, ghost } = await vite.ssrLoadModule("/src/entities.ts");
 
 globalThis.Image = class {
   width = 8;
@@ -114,4 +114,45 @@ test("sinking continues in defeat and leaves no thief behind", async (t) => {
   scene.update(0.5);
   assert.deepEqual(thiefRows(), []);
   assert.deepEqual(messages(scene), ["assets/you-lost.png"]);
+});
+
+test("generators spawn fresh monsters on independent schedules", async (t) => {
+  const bugs = [];
+  const ghosts = [];
+  const record = (factory, entities) => (world, x, y) => {
+    assert.deepEqual([x, y], [40, 60]);
+    const entity = factory(world, x, y);
+    entities.push(entity);
+    return entity;
+  };
+  const scene = await setup(t, world => {
+    monsterGenerator(world, 40, 60, record(bug, bugs), 1);
+    monsterGenerator(world, 40, 60, record(ghost, ghosts), 2);
+  });
+  scene.update(0.5);
+  assert.equal(bugs.length, 0);
+  scene.update(0.5);
+  assert.equal(bugs.length, 1);
+  assert.equal(ghosts.length, 0);
+  scene.update(2.5);
+  assert.equal(bugs.length, 3);
+  assert.equal(ghosts.length, 1);
+  scene.update(0.5);
+  assert.equal(bugs.length, 4);
+  assert.equal(ghosts.length, 2);
+  assert.equal(new Set([...bugs, ...ghosts]).size, 6);
+});
+
+test("generators stop after victory", async (t) => {
+  const scene = await setup(t, goal, world =>
+    monsterGenerator(world, 40, 60, () => assert.fail("spawned after victory"), 1));
+  scene.update(2);
+});
+
+test("generators reject invalid intervals", async (t) => {
+  await setup(t, world => {
+    for (const interval of [0, -1, Infinity, NaN]) {
+      assert.throws(() => monsterGenerator(world, 40, 60, bug, interval), RangeError);
+    }
+  });
 });

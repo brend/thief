@@ -3,6 +3,8 @@ import {
   Ethereal,
   Goal,
   Grounded,
+  type MonsterFactory,
+  MonsterGenerator,
   Movement,
   Position,
   Sinewave,
@@ -12,6 +14,17 @@ import {
   Thief,
   Wall,
 } from "./components";
+import type { Seconds } from "./units";
+
+export function monsterGenerator(
+  world: World,
+  x: number,
+  y: number,
+  spawn: MonsterFactory,
+  interval: Seconds,
+): Entity {
+  return world.create(new Position(x, y), new MonsterGenerator(spawn, interval));
+}
 
 export function thief(world: World, x: number, y: number): Entity {
   return world.create(

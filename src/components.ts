@@ -1,3 +1,4 @@
+import type { Entity, World } from "@waldrumpus/orb";
 import { stealable } from "./stealable";
 import { PixelsPerSecond, RadiansPerSecond, Seconds } from "./units";
 
@@ -9,6 +10,21 @@ export class Position {
 
   copy(): Position {
     return new Position(this.x, this.y);
+  }
+}
+
+export type MonsterFactory = (world: World, x: number, y: number) => Entity;
+
+export class MonsterGenerator {
+  elapsed: Seconds = 0;
+
+  constructor(
+    public readonly spawn: MonsterFactory,
+    public readonly interval: Seconds,
+  ) {
+    if (!Number.isFinite(interval) || interval <= 0) {
+      throw new RangeError("Spawn interval must be finite and positive");
+    }
   }
 }
 

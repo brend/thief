@@ -7,6 +7,7 @@ import {
 } from "@waldrumpus/orb";
 import { Effect, Movement, Position, SinkAnimation } from "./components";
 import { updateMovement } from "./systems/movement";
+import { updateGenerators } from "./systems/spawning";
 import { thiefTouchesGoal } from "./systems/winning";
 import { GamePhase } from "./phases";
 import { levels } from "./levels";
@@ -75,6 +76,7 @@ export class GameScene implements Scene {
     this.elapsed += dt;
     this.processInput(keyboard);
     updateMovement(this.world, dt);
+    updateGenerators(this.world, dt);
     const sunken = updateSinking(this.world);
     this.updateSunkenEntities(sunken);
     if (this.phase === "playing") {
