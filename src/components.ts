@@ -118,6 +118,7 @@ export class Goal {}
 // Anything that walks or sits on the ground
 export class Grounded {}
 
+@stealable
 export class Flying {}
 
 // Sink will cause Grounded entities to sink, like in water
