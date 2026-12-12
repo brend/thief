@@ -1,7 +1,6 @@
 import { World, Entity } from "@waldrumpus/orb";
-import { thief, wall, ghost, goal, flame, water } from "./entities";
+import { thief, wall, ghost, goal, water } from "./entities";
 
-const width = 320;
 const height = 180;
 const wallThickness = 4;
 
@@ -11,16 +10,6 @@ export interface LevelDefinition {
 }
 
 export const levels: LevelDefinition[] = [
-  {
-    name: "Ford",
-    build(world) {
-      const goalX = 200;
-      const goalY = height / 2;
-      goal(world, goalX, goalY);
-      water(world, 100, 100);
-      return thief(world, 40, goalY);
-    },
-  },
   {
     name: "Rectangle",
     build(world) {
@@ -33,6 +22,16 @@ export const levels: LevelDefinition[] = [
       wall(world, goalX, goalY + wallLength / 2, wallLength, wallThickness);
       wall(world, goalX - wallLength / 2, goalY, wallThickness, wallLength);
       wall(world, goalX + wallLength / 2, goalY, wallThickness, wallLength);
+      return thief(world, 40, goalY);
+    },
+  },
+  {
+    name: "Ford",
+    build(world) {
+      const goalX = 200;
+      const goalY = height / 2;
+      goal(world, goalX, goalY);
+      water(world, 100, 100);
       return thief(world, 40, goalY);
     },
   },

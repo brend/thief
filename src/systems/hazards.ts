@@ -1,6 +1,6 @@
-import { Entity, Sprite, World } from "@waldrumpus/orb";
+import { Entity, World } from "@waldrumpus/orb";
 import { Grounded, Position, Sink } from "../components";
-import { isInside, overlaps, unitSize } from "../geometry";
+import { isInside, unitSize } from "../geometry";
 
 export function updateSinking(world: World): Set<Entity> {
   const sinks = world.query([Position, Sink]);
