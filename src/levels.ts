@@ -1,5 +1,14 @@
 import { World, Entity } from "@waldrumpus/orb";
-import { thief, wall, ghost, goal, water, bug, monsterGenerator } from "./entities";
+import {
+  thief,
+  wall,
+  ghost,
+  goal,
+  water,
+  bug,
+  monsterGenerator,
+  parrot,
+} from "./entities";
 
 const height = 180;
 const wallThickness = 4;
@@ -18,7 +27,7 @@ export const levels: LevelDefinition[] = [
       goal(world, goalX, goalY);
       water(world, 100, 100);
       bug(world, 0, 100);
-      monsterGenerator(world, 0, 100, bug, 3);
+      monsterGenerator(world, 0, 100, parrot, 3);
       return thief(world, 40, goalY);
     },
   },

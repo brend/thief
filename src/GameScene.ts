@@ -28,7 +28,6 @@ import { readInput } from "./input";
 const THIEF_SPEED = 60;
 
 export class GameScene implements Scene {
-  private readonly world = new World();
   private readonly thief: Entity;
   private elapsed = 0;
   private phase: GamePhase = "playing";
@@ -36,6 +35,7 @@ export class GameScene implements Scene {
   constructor(
     private readonly width: number,
     private readonly height: number,
+    private readonly world: World,
     private readonly touch?: TouchControls,
   ) {
     this.thief = levels[0].build(this.world);

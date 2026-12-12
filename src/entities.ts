@@ -1,6 +1,7 @@
 import { Entity, Sprite, World } from "@waldrumpus/orb";
 import {
   Ethereal,
+  Flying,
   Goal,
   Grounded,
   type MonsterFactory,
@@ -23,7 +24,10 @@ export function monsterGenerator(
   spawn: MonsterFactory,
   interval: Seconds,
 ): Entity {
-  return world.create(new Position(x, y), new MonsterGenerator(spawn, interval));
+  return world.create(
+    new Position(x, y),
+    new MonsterGenerator(spawn, interval),
+  );
 }
 
 export function thief(world: World, x: number, y: number): Entity {
@@ -68,6 +72,21 @@ export function bug(
     movement,
     new Sprite("assets/bug.png", 3),
     new Grounded(),
+  );
+}
+
+export function parrot(
+  world: World,
+  x: number,
+  y: number,
+  movement = new Movement(32, 0),
+): Entity {
+  return world.create(
+    new Position(x, y),
+    new Size(6, 6),
+    movement,
+    new Sprite("assets/parrot.png", 2),
+    new Flying(),
   );
 }
 

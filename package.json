@@ -16,7 +16,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@waldrumpus/orb": "^0.12"
+    "@waldrumpus/orb": "^0.13"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
