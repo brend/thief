@@ -10,6 +10,7 @@
     "dev": "vite",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
+    "test": "node --test",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview"
