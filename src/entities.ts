@@ -43,6 +43,21 @@ export function ghost(
   );
 }
 
+export function bug(
+  world: World,
+  x: number,
+  y: number,
+  movement = new Movement(32, 0),
+): Entity {
+  return world.create(
+    new Position(x, y),
+    new Size(6, 6),
+    movement,
+    new Sprite("assets/bug.png", 3),
+    new Grounded(),
+  );
+}
+
 export function flame(world: World, x: number, y: number): Entity {
   return world.create(
     new Position(x, y),
