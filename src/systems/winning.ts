@@ -12,7 +12,7 @@ export function thiefTouchesGoal(world: World, thief: Entity): boolean {
 
   const goals = world.query([Position, Size, Goal]);
 
-  return goals.some(([_, goalPosition, goalSize]) =>
+  return goals.some(([, goalPosition, goalSize]) =>
     overlaps(thiefPosition, thiefSize, goalPosition, goalSize),
   );
 }
