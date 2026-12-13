@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import { World } from "@waldrumpus/orb";
 import { createServer } from "vite";
 
 // Use the game's TypeScript transform without opening a browser or HTTP port.
@@ -26,7 +27,7 @@ async function setup(t, ...tiles) {
     for (const tile of tiles) tile(world, 20, 20);
     return thief(world, 20, 20);
   });
-  const scene = new GameScene(320, 180);
+  const scene = new GameScene(320, 180, new World());
   scene.update(1 / 60);
   await new Promise((resolve) => setImmediate(resolve)); // Let sprite images load.
   return scene;
